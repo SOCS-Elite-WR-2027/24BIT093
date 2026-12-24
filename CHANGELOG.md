@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6d9b3c6] - 2026-12-24 15:29:00 IST
+
+- **Progression**: `06c8138` --> `ae73137` --> `6d9b3c6`
+- **Old Commit Hash**: `06c8138`
+- **New Commit Hash**: `6d9b3c6`
+- **Timestamp (IST)**: `2026-12-24 15:29:00 IST`
+- **Commit Message**: `refactor(arch): add services, providers, and utilities layers to Skillora`
+
+### Progression Summary
+Added scalable services/ (StorageService, SeedDataService, SummaryService), providers/ (SkilloraProvider), and utilities/ (AppConstants, Validators, Formatters, AppDialogs) folders to Source-Code/skillora/lib/ while preserving existing screens, widgets, models, data, and state code.
+Wired SkilloraProvider into lib/main.dart, fixed the analysis_options.yaml lint include (package:flutter_lints/flutter.yaml), updated README.md, and added unit/widget tests for the new layers.
+Included Flutter-generated project files (.gitignore, .metadata, android/ Gradle wrapper updates, web/ platform files) and DropdownButtonFormField initialValue updates for Flutter 3.50.3 compatibility.
+Verified with flutter analyze (0 errors, 0 warnings), flutter test (4/4 passing), and flutter build web --no-pub.
+
+### Keylogger Report
+The newest log in setup/keylogger/Windows/logs/ is still 2026-12-18__13-45-45.log (131 B), last modified 2026-12-18 01:49:50 PM.
+It contains only lock-screen and shutdown window events from 2026-12-18 and predates this 2026-12-24 session.
+No keylogger log from the 2026-12-24 session exists in setup/keylogger/Windows/logs/.
+Because no matching session log was captured, no typing activity is attributed to commit 6d9b3c6.
+
+---
+
 ## [06c8138] - 2026-12-22 07:04:30 IST
 
 - **Progression**: `4706e18` --> `06c8138`
