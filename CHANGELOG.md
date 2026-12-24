@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7987cf9] - 2026-12-24 15:31:00 IST
+
+- **Progression**: `6d9b3c6` --> `50fdf5e` --> `7987cf9`
+- **Old Commit Hash**: `6d9b3c6`
+- **New Commit Hash**: `7987cf9`
+- **Timestamp (IST)**: `2026-12-24 15:31:00 IST`
+- **Commit Message**: `docs(agents): persist auto-commit and push workflow for future conversations`
+
+### Progression Summary
+Added root AGENTS.md documenting the owner's standing instruction to automatically stage, commit, update CHANGELOG.md, and push safe project changes after every prompt across future conversations.
+Updated setup/AGENTS.md so it stays aligned with the auto-commit rule while keeping the single-copy setup/ layout for the commit skill and keylogger.
+Retained strict exclusions for node_modules/, large .apk/.aab binaries, android/local.properties, *.log files, build outputs, and secrets.
+
+### Keylogger Report
+The newest log in setup/keylogger/Windows/logs/ is still 2026-12-18__13-45-45.log (131 B), last modified 2026-12-18 01:49:50 PM.
+It contains only lock-screen and shutdown window events from 2026-12-18 and predates this 2026-12-24 session.
+No keylogger log from the 2026-12-24 session exists in setup/keylogger/Windows/logs/.
+Because no matching session log was captured, no typing activity is attributed to commit 7987cf9.
+
+---
+
 ## [6d9b3c6] - 2026-12-24 15:29:00 IST
 
 - **Progression**: `06c8138` --> `ae73137` --> `6d9b3c6`
