@@ -8,10 +8,10 @@ skill:
 
 > `setup/.agents/skills/commit-progression-changelog-builder/SKILL.md`
 
-For each commit:
+For each commit (auto-commit and push after every prompt that changes project files, per root `AGENTS.md`):
 
-1. **Ask me for the commit message** before committing anything.
-2. Commit the files already staged (do not stage files on your own).
+1. Stage safe source/doc changes (never `node_modules/`, `.apk`/`.aab` binaries, `android/local.properties`, `*.log`, or secrets) and use a clear conventional commit message.
+2. Create the primary commit (do not mix `CHANGELOG.md` into it).
 3. **Prepend the progression entry to `CHANGELOG.md`** (3–4 line Progression Summary plus
    3–4 line Keylogger Report).
 4. Commit `CHANGELOG.md` **separately** as `docs(changelog): record progression for <hash>`.
