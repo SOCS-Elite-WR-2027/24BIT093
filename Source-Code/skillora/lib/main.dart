@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'providers/skillora_provider.dart';
 import 'screens/main_navigation_screen.dart';
-import 'state/skillora_controller.dart';
 import 'theme/app_theme.dart';
+import 'utilities/app_constants.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,11 +19,14 @@ class SkilloraApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Skillora',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: MainNavigationScreen(controller: controller),
+    return SkilloraProvider(
+      controller: controller,
+      child: MaterialApp(
+        title: AppConstants.appName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        home: MainNavigationScreen(controller: controller),
+      ),
     );
   }
 }

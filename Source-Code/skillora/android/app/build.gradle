@@ -7,7 +7,6 @@ plugins {
 android {
     namespace = "com.example.skillora"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -20,7 +19,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.skillora"
-        minSdk = 21
+        minSdkVersion = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

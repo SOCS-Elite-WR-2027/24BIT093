@@ -110,7 +110,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                     ),
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String>(
-                      value: _category,
+                      initialValue: _category,
                       decoration: const InputDecoration(
                         labelText: 'Category',
                         prefixIcon: Icon(Icons.category_outlined),
@@ -146,7 +146,7 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
                     ),
                     const SizedBox(height: 14),
                     DropdownButtonFormField<RequestStatus>(
-                      value: _status,
+                      initialValue: _status,
                       decoration: const InputDecoration(
                         labelText: 'Status',
                         prefixIcon: Icon(Icons.flag_outlined),

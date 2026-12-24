@@ -12,6 +12,22 @@ A simple, offline-first **Flutter & Dart** Android mobile application that helps
 - **Local Offline Storage**: All data is saved locally using `shared_preferences`. No Firebase, no online backend, no login required.
 - **Theme**: Clean purple (`#6D28D9`), white (`#FFFFFF`), and light grey (`#F3F4F6`) Material 3 design with 5-tab bottom navigation (`Home`, `Directory`, `Requests`, `Members`, `Profile`).
 
+## Clean Project Architecture (`lib/`)
+
+```text
+lib/
+├── main.dart                     # Entry point wrapping app in SkilloraProvider
+├── models/                       # SkillRecord, CommunityRequest, CommunityMember
+├── providers/                    # SkilloraProvider (InheritedNotifier) + controller export
+├── screens/                      # Home, Directory, Detail, Forms, Requests, Members, Summary, Profile
+├── services/                     # StorageService, SeedDataService, SummaryService
+├── theme/                        # Purple/white/light-grey Material 3 theme
+├── utilities/                    # AppConstants, Validators, Formatters, AppDialogs
+├── widgets/                      # StatCard, SkillCard, RequestCard, StatusBadge, EmptyState
+├── data/                         # Existing LocalStorageService & SeedData (preserved)
+└── state/                        # Existing SkilloraController (preserved)
+```
+
 ## How to Run & Build on Android
 > Run these commands from `Source-Code/skillora/` on a machine with **Flutter SDK** and **Android SDK** installed.
 

@@ -4,7 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skillora/main.dart';
 import 'package:skillora/models/community_request.dart';
 import 'package:skillora/models/skill_record.dart';
-import 'package:skillora/state/skillora_controller.dart';
+import 'package:skillora/providers/skillora_provider.dart';
+import 'package:skillora/services/seed_data_service.dart';
+import 'package:skillora/services/storage_service.dart';
+import 'package:skillora/services/summary_service.dart';
+import 'package:skillora/utilities/formatters.dart';
+import 'package:skillora/utilities/validators.dart';
 
 void main() {
   setUp(() {
@@ -93,5 +98,61 @@ void main() {
     await tester.tap(find.byIcon(Icons.home_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Community Skill Directory'), findsOneWidget);
+  });
+
+  test('Services and utilities work correctly', () async {
+    final seedService = SeedDataService();
+    final skills = seedService.getInitialSkills();
+    final requests = seedService.getInitialRequests();
+
+    final memoryStorage = InMemoryStorageService();
+    await memoryStorage.saveSkills(skills);
+    await memoryStorage.saveRequests(requests);
+    expect((await memoryStorage.loadSkills())?.length, skills.length);
+    expect((await memoryStorage.loadRequests())?.length, requests.length);
+
+    final summaryService = SummaryService();
+    final report = summaryService.buildTextReport(
+      totalMembers: 7,
+      skills: skills,
+      requests: requests,
+    );
+    expect(report, contains('SKILLORA'));
+    expect(report, contains('SKILLS BY CATEGORY'));
+    expect(summaryService.countByCategory(skills), isNotEmpty);
+    expect(summaryService.countByNeighbourhood(skills), isNotEmpty);
+
+    expect(Formatters.extractInitials('Ananya Rao'), 'AR');
+    expect(Formatters.pluralize(1, 'skill'), '1 skill');
+    expect(Formatters.pluralize(3, 'skill'), '3 skills');
+    expect(Validators.requiredField('  '), isNotNull);
+    expect(
+      Validators.minLength('ab', minLength: 3, errorMessage: 'Too short'),
+      'Too short',
+    );
+    expect(
+      Validators.minLength('abc', minLength: 3, errorMessage: 'Too short'),
+      isNull,
+    );
+  });
+
+  testWidgets('SkilloraProvider exposes controller to descendants', (tester) async {
+    final controller = SkilloraController();
+    await controller.initialize();
+    SkilloraController? resolved;
+
+    await tester.pumpWidget(
+      SkilloraProvider(
+        controller: controller,
+        child: Builder(
+          builder: (context) {
+            resolved = SkilloraProvider.of(context);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(resolved, same(controller));
   });
 }
