@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [47e0636] - 2026-12-26 11:05:47 IST
+
+- **Progression**: `141c947` --> `7c31555` --> `47e0636`
+- **Old Commit Hash**: `141c947`
+- **New Commit Hash**: `47e0636`
+- **Timestamp (IST)**: `2026-12-26 11:05:47 IST`
+- **Commit Message**: `docs(readme): document Skillora app overview, features, users, and architecture`
+
+### Progression Summary
+Expanded the root README.md from a two-line student header into a full Skillora project overview.
+Added the application name, Android application ID (`com.example.skillora`), feature list, target end users, and technical flow for both the Flutter app and the React/Express/MySQL web variant.
+Included repository layout, quick-start commands, and verification notes drawn from the existing source code.
+
+### Keylogger Report
+The newest log in setup/keylogger/Windows/logs/ is still 2026-12-18__13-45-45.log (131 B), last modified 2026-12-18 01:49:50 PM.
+It contains only Windows Default Lock Screen and Shut Down Windows events from 2026-12-18 and predates this 2026-12-26 session.
+No keylogger process is running and no 2026-12-26 session log exists, so no typing activity is attributed to commit 47e0636.
+
+---
+
 ## [141c947] - 2026-12-26 10:30:53 IST
 
 - **Progression**: `1b22170` --> `96f80e2` --> `141c947`
