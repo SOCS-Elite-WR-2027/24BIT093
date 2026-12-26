@@ -2,12 +2,17 @@ import 'package:flutter/material.dart';
 import '../models/skill_record.dart';
 import '../state/skillora_controller.dart';
 import '../theme/app_theme.dart';
+import '../utilities/app_dialogs.dart';
+import '../utilities/formatters.dart';
+import '../utilities/responsive.dart';
+import '../widgets/app_search_bar.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/skill_card.dart';
 import 'skill_detail_screen.dart';
 import 'skill_form_screen.dart';
 
-/// Skill Directory screen with search, category chips, and full CRUD actions.
+/// Responsive Skill Directory with search, category chips, and CRUD actions.
 class DirectoryScreen extends StatefulWidget {
   final SkilloraController controller;
 
@@ -43,30 +48,17 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
   }
 
   Future<void> _confirmDelete(SkillRecord skill) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete skill record?'),
-        content: Text('Remove "${skill.skillName}" by ${skill.memberName}?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    final confirmed = await AppDialogs.confirmAction(
+      context,
+      title: 'Delete skill record?',
+      message: 'Remove "${skill.skillName}" by ${skill.memberName}?',
+      confirmLabel: 'Delete',
+      isDestructive: true,
     );
-    if (confirmed == true) {
+    if (confirmed) {
       await widget.controller.deleteSkill(skill.id);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Skill record deleted.')),
-      );
+      AppDialogs.showSnackBar(context, 'Skill record deleted.');
     }
   }
 
@@ -74,11 +66,10 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
   Widget build(BuildContext context) {
     final filtered = _filterSkills(widget.controller.skills);
     final categories = ['All', ...SkillCategories.all];
+    final hPad = Responsive.horizontalPadding(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Skill Directory'),
-      ),
+      appBar: AppBar(title: const Text('Skill Directory')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(
@@ -88,30 +79,34 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
             ),
           );
         },
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text('Add Skill'),
       ),
       body: Column(
         children: [
-          // Search input
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                hintText: 'Search skills, people, or neighbourhood...',
-                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primaryPurple),
-                suffixIcon: _searchController.text.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() {});
-                        },
+          ResponsiveContainer(
+            topPadding: 14,
+            bottomPadding: 8,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppSearchBar(
+                  controller: _searchController,
+                  hintText: 'Search skills, people, or neighbourhood...',
+                  onChanged: (_) => setState(() {}),
+                  onClear: () {
+                    _searchController.clear();
+                    setState(() {});
+                  },
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Showing ${Formatters.pluralize(filtered.length, 'skill')}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
-              ),
+                ),
+              ],
             ),
           ),
 
@@ -119,7 +114,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
           SizedBox(
             height: 44,
             child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: hPad),
               scrollDirection: Axis.horizontal,
               itemCount: categories.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
@@ -129,6 +124,7 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                 return ChoiceChip(
                   label: Text(category),
                   selected: isSelected,
+                  showCheckmark: false,
                   onSelected: (_) => setState(() => _selectedCategory = category),
                   selectedColor: AppColors.primaryPurple,
                   labelStyle: TextStyle(
@@ -140,20 +136,19 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                   side: BorderSide(
                     color: isSelected ? AppColors.primaryPurple : AppColors.borderGrey,
                   ),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                 );
               },
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
 
-          // Skill list
           Expanded(
             child: filtered.isEmpty
                 ? EmptyState(
                     icon: Icons.search_off_rounded,
                     title: 'No matching skills',
-                    message: 'Try a different keyword or add a new skill record for your neighbourhood.',
+                    message:
+                        'Try a different keyword or add a new skill record for your neighbourhood.',
                     actionLabel: 'Add Skill',
                     onAction: () {
                       Navigator.push(
@@ -164,39 +159,41 @@ class _DirectoryScreenState extends State<DirectoryScreen> {
                       );
                     },
                   )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 92),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final skill = filtered[index];
-                      return SkillCard(
-                        skill: skill,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => SkillDetailScreen(
-                                skillId: skill.id,
-                                controller: widget.controller,
-                              ),
-                            ),
+                : SingleChildScrollView(
+                    child: ResponsiveContainer(
+                      topPadding: 8,
+                      bottomPadding: 96,
+                      child: ResponsiveCardGrid(
+                        children: filtered.map((skill) {
+                          return SkillCard(
+                            skill: skill,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => SkillDetailScreen(
+                                    skillId: skill.id,
+                                    controller: widget.controller,
+                                  ),
+                                ),
+                              );
+                            },
+                            onEdit: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => SkillFormScreen(
+                                    controller: widget.controller,
+                                    existingSkill: skill,
+                                  ),
+                                ),
+                              );
+                            },
+                            onDelete: () => _confirmDelete(skill),
                           );
-                        },
-                        onEdit: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => SkillFormScreen(
-                                controller: widget.controller,
-                                existingSkill: skill,
-                              ),
-                            ),
-                          );
-                        },
-                        onDelete: () => _confirmDelete(skill),
-                      );
-                    },
+                        }).toList(),
+                      ),
+                    ),
                   ),
           ),
         ],

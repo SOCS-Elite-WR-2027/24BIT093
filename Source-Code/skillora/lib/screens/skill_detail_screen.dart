@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import '../models/skill_record.dart';
 import '../state/skillora_controller.dart';
 import '../theme/app_theme.dart';
+import '../utilities/app_dialogs.dart';
+import '../widgets/app_surface_card.dart';
+import '../widgets/category_pill.dart';
+import '../widgets/responsive_container.dart';
 import 'skill_form_screen.dart';
 
 /// Displays complete details for a single skill record.
@@ -53,25 +57,14 @@ class SkillDetailScreen extends StatelessWidget {
                 tooltip: 'Delete',
                 icon: const Icon(Icons.delete_outline, color: AppColors.dangerRed),
                 onPressed: () async {
-                  final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: const Text('Delete skill record?'),
-                      content: Text('Remove "${skill.skillName}" permanently?'),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          child: const Text('Cancel'),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-                          onPressed: () => Navigator.pop(ctx, true),
-                          child: const Text('Delete'),
-                        ),
-                      ],
-                    ),
+                  final ok = await AppDialogs.confirmAction(
+                    context,
+                    title: 'Delete skill record?',
+                    message: 'Remove "${skill.skillName}" permanently?',
+                    confirmLabel: 'Delete',
+                    isDestructive: true,
                   );
-                  if (ok == true) {
+                  if (ok) {
                     await controller.deleteSkill(skill.id);
                     if (context.mounted) {
                       Navigator.pop(context);
@@ -81,120 +74,96 @@ class SkillDetailScreen extends StatelessWidget {
               ),
             ],
           ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: AppColors.softPurple,
-                          borderRadius: BorderRadius.circular(999),
+          body: SingleChildScrollView(
+            child: ResponsiveContainer(
+              bottomPadding: 28,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppSurfaceCard(
+                    color: AppColors.lightLavender,
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CategoryPill(category: skill.category),
+                        const SizedBox(height: 12),
+                        Text(
+                          skill.skillName,
+                          style: Theme.of(context).textTheme.headlineSmall,
                         ),
-                        child: Text(
-                          skill.category,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryPurple,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        skill.skillName,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textDark,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        skill.description,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppColors.textMuted,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Record Information',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textDark,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      _DetailRow(
-                        icon: Icons.person_outline,
-                        label: 'Member Name',
-                        value: skill.memberName,
-                      ),
-                      const Divider(height: 22),
-                      _DetailRow(
-                        icon: Icons.category_outlined,
-                        label: 'Category',
-                        value: skill.category,
-                      ),
-                      const Divider(height: 22),
-                      _DetailRow(
-                        icon: Icons.location_on_outlined,
-                        label: 'Neighbourhood',
-                        value: skill.neighbourhood,
-                      ),
-                      const Divider(height: 22),
-                      _DetailRow(
-                        icon: Icons.schedule_outlined,
-                        label: 'Availability',
-                        value: skill.availability,
-                      ),
-                      if (skill.contactInfo.isNotEmpty) ...[
-                        const Divider(height: 22),
-                        _DetailRow(
-                          icon: Icons.call_outlined,
-                          label: 'Contact / House',
-                          value: skill.contactInfo,
+                        const SizedBox(height: 8),
+                        Text(
+                          skill.description,
+                          style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => SkillFormScreen(
-                        controller: controller,
-                        existingSkill: skill,
-                      ),
                     ),
-                  );
-                },
-                icon: const Icon(Icons.edit_rounded),
-                label: const Text('Edit Skill Record'),
+                  ),
+                  const SizedBox(height: 14),
+                  AppSurfaceCard(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Record Information',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 16),
+                        _DetailRow(
+                          icon: Icons.person_outline,
+                          label: 'Member Name',
+                          value: skill.memberName,
+                        ),
+                        const Divider(height: 22),
+                        _DetailRow(
+                          icon: Icons.category_outlined,
+                          label: 'Category',
+                          value: skill.category,
+                        ),
+                        const Divider(height: 22),
+                        _DetailRow(
+                          icon: Icons.location_on_outlined,
+                          label: 'Neighbourhood',
+                          value: skill.neighbourhood,
+                        ),
+                        const Divider(height: 22),
+                        _DetailRow(
+                          icon: Icons.schedule_outlined,
+                          label: 'Availability',
+                          value: skill.availability,
+                        ),
+                        if (skill.contactInfo.isNotEmpty) ...[
+                          const Divider(height: 22),
+                          _DetailRow(
+                            icon: Icons.call_outlined,
+                            label: 'Contact / House',
+                            value: skill.contactInfo,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => SkillFormScreen(
+                            controller: controller,
+                            existingSkill: skill,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.edit_rounded, size: 18),
+                    label: const Text('Edit Skill Record'),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },
@@ -219,11 +188,11 @@ class _DetailRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          width: 36,
-          height: 36,
+          width: 38,
+          height: 38,
           decoration: BoxDecoration(
-            color: AppColors.lightLavender,
-            borderRadius: BorderRadius.circular(10),
+            color: AppColors.softPurple,
+            borderRadius: BorderRadius.circular(11),
           ),
           child: Icon(icon, size: 19, color: AppColors.primaryPurple),
         ),
@@ -232,10 +201,7 @@ class _DetailRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                label,
-                style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
-              ),
+              Text(label, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 2),
               Text(
                 value,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/community_request.dart';
 import '../theme/app_theme.dart';
 
-/// Colored pill badge showing a request's current workflow status.
+/// Colored pill badge with subtle dot showing a request's workflow status.
 class StatusBadge extends StatelessWidget {
   final RequestStatus status;
 
@@ -34,13 +34,24 @@ class StatusBadge extends StatelessWidget {
         color: bgColor,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
-        status.label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: textColor,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: textColor, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            status.label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: textColor,
+            ),
+          ),
+        ],
       ),
     );
   }

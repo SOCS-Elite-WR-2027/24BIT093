@@ -1,0 +1,121 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    function hasValidRoleChange() {
+      return isAdmin() || request.resource.data.role == resource.data.role;
+    }
+
+    // Public-safe user profile documents.
+    // Store private contact fields (phone/email) under users/{uid}/private/contact.
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId)
+                    && request.resource.data.role == 'member';
+      allow update: if isOwner(userId) && hasValidRoleChange()
+                    || isAdmin();
+      allow delete: if isAdmin();
+
+      match /private/{docId} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    // Skill directory records (owner can edit/delete; admin can moderate).
+    match /skills/{skillId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+                    && request.resource.data.ownerId == request.auth.uid;
+      allow update: if (isSignedIn() && resource.data.ownerId == request.auth.uid
+                        && request.resource.data.ownerId == resource.data.ownerId)
+                    || isAdmin();
+      allow delete: if (isSignedIn() && resource.data.ownerId == request.auth.uid)
+                    || isAdmin();
+    }
+
+    // Community feed posts.
+    match /community_posts/{postId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+                    && request.resource.data.authorId == request.auth.uid;
+      allow update: if (isSignedIn() && resource.data.authorId == request.auth.uid
+                        && request.resource.data.authorId == resource.data.authorId)
+                    || isAdmin();
+      allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid)
+                    || isAdmin();
+    }
+
+    // Comments on community posts.
+    match /comments/{commentId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+                    && request.resource.data.authorId == request.auth.uid;
+      allow update: if (isSignedIn() && resource.data.authorId == request.auth.uid
+                        && request.resource.data.authorId == resource.data.authorId)
+                    || isAdmin();
+      allow delete: if (isSignedIn() && resource.data.authorId == request.auth.uid)
+                    || isAdmin();
+    }
+
+    // Connection requests (only sender, receiver, or admin can read/manage).
+    match /connection_requests/{requestId} {
+      allow read: if isSignedIn() && (
+        resource.data.senderId == request.auth.uid ||
+        resource.data.receiverId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn()
+                    && request.resource.data.senderId == request.auth.uid
+                    && request.resource.data.receiverId != request.auth.uid
+                    && request.resource.data.status == 'pending';
+      allow update: if isSignedIn()
+                    && resource.data.receiverId == request.auth.uid
+                    && request.resource.data.senderId == resource.data.senderId
+                    && request.resource.data.receiverId == resource.data.receiverId
+                    && request.resource.data.status in ['accepted', 'rejected'];
+      allow delete: if isSignedIn() && (
+        resource.data.senderId == request.auth.uid ||
+        resource.data.receiverId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    // In-app notifications (recipient reads/marks read; system or actor creates).
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && resource.data.recipientId == request.auth.uid;
+      allow create: if isSignedIn()
+                    && request.resource.data.senderId == request.auth.uid
+                    && request.resource.data.isRead == false;
+      allow update: if isSignedIn()
+                    && resource.data.recipientId == request.auth.uid
+                    && request.resource.data.recipientId == resource.data.recipientId;
+      allow delete: if isSignedIn() && (
+        resource.data.recipientId == request.auth.uid || isAdmin()
+      );
+    }
+
+    // Moderation reports (any authenticated user can submit; only admins review/update).
+    match /reports/{reportId} {
+      allow create: if isSignedIn()
+                    && request.resource.data.reporterId == request.auth.uid
+                    && request.resource.data.status == 'open';
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

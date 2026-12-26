@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import '../models/community_request.dart';
 import '../models/skill_record.dart';
 import '../state/skillora_controller.dart';
+import '../utilities/app_dialogs.dart';
+import '../utilities/validators.dart';
+import '../widgets/app_surface_card.dart';
+import '../widgets/responsive_container.dart';
 
 /// Form screen to create or edit a community request.
 class RequestFormScreen extends StatefulWidget {
@@ -75,8 +79,9 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
     }
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(_isEditing ? 'Request updated!' : 'Community request created!')),
+    AppDialogs.showSnackBar(
+      context,
+      _isEditing ? 'Request updated!' : 'Community request created!',
     );
     Navigator.pop(context);
   }
@@ -89,108 +94,123 @@ class _RequestFormScreenState extends State<RequestFormScreen> {
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextFormField(
-                      controller: _titleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Request Title *',
-                        hintText: 'e.g., Help repairing study chair',
-                        prefixIcon: Icon(Icons.title_rounded),
+        child: SingleChildScrollView(
+          child: ResponsiveContainer(
+            bottomPadding: 28,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AppSurfaceCard(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        controller: _titleController,
+                        decoration: const InputDecoration(
+                          labelText: 'Request Title *',
+                          hintText: 'e.g., Help repairing study chair',
+                          prefixIcon: Icon(Icons.title_rounded),
+                        ),
+                        validator: (v) => Validators.minLength(
+                          v,
+                          minLength: 4,
+                          errorMessage: 'Enter a request title',
+                        ),
                       ),
-                      validator: (v) =>
-                          v == null || v.trim().length < 4 ? 'Enter a request title' : null,
-                    ),
-                    const SizedBox(height: 14),
-                    DropdownButtonFormField<String>(
-                      initialValue: _category,
-                      decoration: const InputDecoration(
-                        labelText: 'Category',
-                        prefixIcon: Icon(Icons.category_outlined),
+                      const SizedBox(height: 14),
+                      DropdownButtonFormField<String>(
+                        initialValue: _category,
+                        decoration: const InputDecoration(
+                          labelText: 'Category',
+                          prefixIcon: Icon(Icons.category_outlined),
+                        ),
+                        items: SkillCategories.all
+                            .map((cat) => DropdownMenuItem(value: cat, child: Text(cat)))
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) setState(() => _category = value);
+                        },
                       ),
-                      items: SkillCategories.all
-                          .map((cat) => DropdownMenuItem(value: cat, child: Text(cat)))
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) setState(() => _category = value);
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _requestedByController,
-                      decoration: const InputDecoration(
-                        labelText: 'Requested By *',
-                        hintText: 'Your name',
-                        prefixIcon: Icon(Icons.person_outline),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _requestedByController,
+                        decoration: const InputDecoration(
+                          labelText: 'Requested By *',
+                          hintText: 'Your name',
+                          prefixIcon: Icon(Icons.person_outline),
+                        ),
+                        validator: (v) => Validators.minLength(
+                          v,
+                          minLength: 2,
+                          errorMessage: 'Enter requester name',
+                        ),
                       ),
-                      validator: (v) =>
-                          v == null || v.trim().length < 2 ? 'Enter requester name' : null,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _neighbourhoodController,
-                      decoration: const InputDecoration(
-                        labelText: 'Neighbourhood *',
-                        hintText: 'e.g., Cedar Lane',
-                        prefixIcon: Icon(Icons.location_on_outlined),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _neighbourhoodController,
+                        decoration: const InputDecoration(
+                          labelText: 'Neighbourhood *',
+                          hintText: 'e.g., Cedar Lane',
+                          prefixIcon: Icon(Icons.location_on_outlined),
+                        ),
+                        validator: (v) => Validators.minLength(
+                          v,
+                          minLength: 2,
+                          errorMessage: 'Enter neighbourhood',
+                        ),
                       ),
-                      validator: (v) =>
-                          v == null || v.trim().length < 2 ? 'Enter neighbourhood' : null,
-                    ),
-                    const SizedBox(height: 14),
-                    DropdownButtonFormField<RequestStatus>(
-                      initialValue: _status,
-                      decoration: const InputDecoration(
-                        labelText: 'Status',
-                        prefixIcon: Icon(Icons.flag_outlined),
+                      const SizedBox(height: 14),
+                      DropdownButtonFormField<RequestStatus>(
+                        initialValue: _status,
+                        decoration: const InputDecoration(
+                          labelText: 'Status',
+                          prefixIcon: Icon(Icons.flag_outlined),
+                        ),
+                        items: RequestStatus.values
+                            .map((s) => DropdownMenuItem(value: s, child: Text(s.label)))
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) setState(() => _status = value);
+                        },
                       ),
-                      items: RequestStatus.values
-                          .map((s) => DropdownMenuItem(value: s, child: Text(s.label)))
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) setState(() => _status = value);
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _descriptionController,
-                      maxLines: 3,
-                      decoration: const InputDecoration(
-                        labelText: 'Description *',
-                        hintText: 'Explain what help is needed and preferred time...',
-                        alignLabelWithHint: true,
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _descriptionController,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          labelText: 'Description *',
+                          hintText: 'Explain what help is needed and preferred time...',
+                          alignLabelWithHint: true,
+                        ),
+                        validator: (v) => Validators.minLength(
+                          v,
+                          minLength: 6,
+                          errorMessage: 'Describe the request',
+                        ),
                       ),
-                      validator: (v) =>
-                          v == null || v.trim().length < 6 ? 'Describe the request' : null,
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _notesController,
-                      maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Follow-up Notes (optional)',
-                        hintText: 'Who is helping or next steps...',
-                        alignLabelWithHint: true,
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _notesController,
+                        maxLines: 2,
+                        decoration: const InputDecoration(
+                          labelText: 'Follow-up Notes (optional)',
+                          hintText: 'Who is helping or next steps...',
+                          alignLabelWithHint: true,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: _save,
+                  icon: const Icon(Icons.save_rounded),
+                  label: Text(_isEditing ? 'Save Changes' : 'Create Request'),
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: _save,
-              icon: const Icon(Icons.save_rounded),
-              label: Text(_isEditing ? 'Save Changes' : 'Create Request'),
-            ),
-          ],
+          ),
         ),
       ),
     );

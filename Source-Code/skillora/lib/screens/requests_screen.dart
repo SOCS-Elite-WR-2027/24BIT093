@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import '../models/community_request.dart';
 import '../state/skillora_controller.dart';
 import '../theme/app_theme.dart';
+import '../utilities/app_dialogs.dart';
+import '../utilities/responsive.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/request_card.dart';
+import '../widgets/responsive_container.dart';
 import 'request_form_screen.dart';
 
 /// Community Requests screen for creating needs and updating their status.
@@ -20,30 +23,17 @@ class _RequestsScreenState extends State<RequestsScreen> {
   RequestStatus? _statusFilter;
 
   Future<void> _confirmDelete(CommunityRequest req) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete request?'),
-        content: Text('Remove "${req.title}" from community requests?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.dangerRed),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+    final confirmed = await AppDialogs.confirmAction(
+      context,
+      title: 'Delete request?',
+      message: 'Remove "${req.title}" from community requests?',
+      confirmLabel: 'Delete',
+      isDestructive: true,
     );
-    if (confirmed == true) {
+    if (confirmed) {
       await widget.controller.deleteRequest(req.id);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Request deleted.')),
-      );
+      AppDialogs.showSnackBar(context, 'Request deleted.');
     }
   }
 
@@ -52,11 +42,10 @@ class _RequestsScreenState extends State<RequestsScreen> {
     final requests = _statusFilter == null
         ? widget.controller.requests
         : widget.controller.requests.where((r) => r.status == _statusFilter).toList();
+    final hPad = Responsive.horizontalPadding(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Community Requests'),
-      ),
+      appBar: AppBar(title: const Text('Community Requests')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(
@@ -66,15 +55,15 @@ class _RequestsScreenState extends State<RequestsScreen> {
             ),
           );
         },
-        icon: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
         label: const Text('New Request'),
       ),
       body: Column(
         children: [
           SizedBox(
-            height: 52,
+            height: 54,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+              padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 4),
               scrollDirection: Axis.horizontal,
               children: [
                 _FilterChip(
@@ -119,35 +108,38 @@ class _RequestsScreenState extends State<RequestsScreen> {
                       );
                     },
                   )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 92),
-                    itemCount: requests.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final req = requests[index];
-                      return RequestCard(
-                        request: req,
-                        onStatusChanged: (newStatus) async {
-                          await widget.controller.updateRequestStatus(req.id, newStatus);
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Status updated to ${newStatus.label}.')),
+                : SingleChildScrollView(
+                    child: ResponsiveContainer(
+                      topPadding: 10,
+                      bottomPadding: 96,
+                      child: ResponsiveCardGrid(
+                        children: requests.map((req) {
+                          return RequestCard(
+                            request: req,
+                            onStatusChanged: (newStatus) async {
+                              await widget.controller.updateRequestStatus(req.id, newStatus);
+                              if (!context.mounted) return;
+                              AppDialogs.showSnackBar(
+                                context,
+                                'Status updated to ${newStatus.label}.',
+                              );
+                            },
+                            onEdit: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => RequestFormScreen(
+                                    controller: widget.controller,
+                                    existingRequest: req,
+                                  ),
+                                ),
+                              );
+                            },
+                            onDelete: () => _confirmDelete(req),
                           );
-                        },
-                        onEdit: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => RequestFormScreen(
-                                controller: widget.controller,
-                                existingRequest: req,
-                              ),
-                            ),
-                          );
-                        },
-                        onDelete: () => _confirmDelete(req),
-                      );
-                    },
+                        }).toList(),
+                      ),
+                    ),
                   ),
           ),
         ],
@@ -172,6 +164,7 @@ class _FilterChip extends StatelessWidget {
     return ChoiceChip(
       label: Text(label),
       selected: selected,
+      showCheckmark: false,
       onSelected: (_) => onTap(),
       selectedColor: AppColors.primaryPurple,
       backgroundColor: AppColors.white,
@@ -181,7 +174,6 @@ class _FilterChip extends StatelessWidget {
         color: selected ? AppColors.white : AppColors.textDark,
       ),
       side: BorderSide(color: selected ? AppColors.primaryPurple : AppColors.borderGrey),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
     );
   }
 }
