@@ -8,7 +8,7 @@
 ```text
 Build a mobile application with Flutter.
 
-App name: <YOUR APP NAME>
+App name: <skillora 2>
 Statement: <1-2 lines: what the app does, and who it is for>
 Outcome: <1-2 lines: what "done" looks like when you open the app>
 Template: <TEMPLATE REPO URL, or the folder path on this machine>
@@ -41,19 +41,7 @@ STANDING RULES - apply to every step below:
 - Never commit secrets or android/local.properties. Never force-push.
   Never invent test results, screenshots or keylogger logs.
 
-STEP 1 - Audit the template and take a baseline commit
-  1. Print the repo tree for Source-Code/, apk/, assets/ and setup/ (files only, no build junk:
-     .dart_tool/, build/, .idea/, *.iml, android/local.properties).
-  2. Check tools: flutter --version, git --version, python --version, adb devices,
-     and whether OpenCode is configured. Report a PASS / MISSING table.
-  3. Check the agent wiring exists:
-       setup/.agents/skills/commit-progression-changelog-builder/SKILL.md
-       setup/AGENTS.md   setup/COMMIT_COMMAND.md   opencode.json
-       setup/keylogger/Windows/logs/.gitkeep
-  4. Check git: branch, remote origin, staged files, uncommitted changes.
-  5. If anything is missing or uncommitted, report it. Then ask: "Commit these files?"
-  Do not change any file in this step. Audit and report only.
-
+1
 STEP 2 - Implementation plan (show it before writing any code)
   1. Write IMPLEMENTATION_PLAN.md at the repo root containing:
      - Goal restated from Statement and Outcome
