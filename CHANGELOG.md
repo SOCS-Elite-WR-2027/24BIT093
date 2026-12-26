@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [141c947] - 2026-12-26 10:30:53 IST
+
+- **Progression**: `1b22170` --> `96f80e2` --> `141c947`
+- **Old Commit Hash**: `1b22170`
+- **New Commit Hash**: `141c947`
+- **Timestamp (IST)**: `2026-12-26 10:30:53 IST`
+- **Commit Message**: `feat(web): add React, Express, and MySQL Skillora full-stack app`
+
+### Progression Summary
+Resumed the abandoned Antigravity full-stack Skillora build by removing the stray `ty` prefix that corrupted Source-Code/frontend/package.json.
+Committed the React + Tailwind CSS + Vite frontend, Express REST API (skills, residents, needs, summary/export, reset-demo), MySQL schema/seed plus in-memory fallback store, and npm dev workspace scripts.
+Verified the production frontend build and smoke-tested the API endpoints (CRUD, status patch, validation 400s, summary export); documented both web and Flutter apps in Source-Code/README.md and ignored node_modules/dist/.env.
+
+### Keylogger Report
+The newest log in setup/keylogger/Windows/logs/ is still 2026-12-18__13-45-45.log (131 B), last modified 2026-12-18 01:49:50 PM.
+It contains only Windows Default Lock Screen and Shut Down Windows events from 2026-12-18 and predates this 2026-12-26 session.
+No keylogger process is running and no 2026-12-26 session log exists, so no typing activity is attributed to commit 141c947.
+
+---
+
 ## [1b22170] - 2026-12-26 09:45:00 IST
 
 - **Progression**: `5aa18bc` --> `3d1270b` --> `1b22170`
