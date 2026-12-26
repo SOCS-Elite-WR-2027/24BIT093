@@ -1,12 +1,19 @@
 # Build output
 **/.dart_tool/
 **/build/
+**/dist/
+**/node_modules/
 **/.idea/
 **/*.iml
 **/android/.gradle/
 **/android/local.properties
 **/.flutter-plugins-dependencies
 *.cache.dill*
+
+# Local environment files
+**/.env
+**/.env.local
+!**/.env.example
 
 # Session logs stay local; the folder is kept via .gitkeep
 *.log
