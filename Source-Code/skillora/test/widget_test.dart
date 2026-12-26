@@ -1,13 +1,19 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:skillora/main.dart';
+import 'package:skillora/models/app_user.dart';
 import 'package:skillora/models/community_request.dart';
+import 'package:skillora/models/skill_entry.dart';
 import 'package:skillora/models/skill_record.dart';
 import 'package:skillora/providers/skillora_provider.dart';
+import 'package:skillora/screens/auth/firebase_setup_screen.dart';
+import 'package:skillora/services/firebase_error_mapper.dart';
 import 'package:skillora/services/seed_data_service.dart';
 import 'package:skillora/services/storage_service.dart';
 import 'package:skillora/services/summary_service.dart';
+import 'package:skillora/theme/app_theme.dart';
 import 'package:skillora/utilities/formatters.dart';
 import 'package:skillora/utilities/validators.dart';
 
@@ -154,5 +160,61 @@ void main() {
     );
 
     expect(resolved, same(controller));
+  });
+
+  test('Firebase models, 9 categories, search, and error mapper work', () {
+    expect(DirectoryCategories.all.length, 9);
+    expect(DirectoryCategories.all, containsAll(['Education', 'Technology', 'Agriculture']));
+
+    final user = AppUser(
+      uid: 'u1',
+      fullName: 'Ananya Rao',
+      neighbourhood: 'Maple Court',
+      shareContact: false,
+      publicContact: '9999999999',
+      createdAt: DateTime(2026, 1, 1),
+      lastActiveAt: DateTime(2026, 1, 2),
+    );
+    expect(user.initials, 'AR');
+    expect(user.isAdmin, isFalse);
+    expect(user.toMap()['publicContact'], '');
+
+    final skill = SkillEntry(
+      id: 's1',
+      ownerId: 'u1',
+      ownerName: 'Ananya Rao',
+      skillName: 'Flutter Tutoring',
+      category: 'Technology',
+      description: 'Teaches Android development basics.',
+      experienceLevel: 'Experienced',
+      availability: 'Weekends Only',
+      neighbourhood: 'Maple Court',
+      createdAt: DateTime(2026, 1, 1),
+      updatedAt: DateTime(2026, 1, 1),
+    );
+    expect(skill.matchesSearch('flutter'), isTrue);
+    expect(skill.matchesSearch('ananya'), isTrue);
+    expect(skill.matchesSearch('maple'), isTrue);
+    expect(skill.matchesSearch('plumbing'), isFalse);
+
+    expect(
+      FirebaseErrorMapper.toMessage(FirebaseAuthException(code: 'wrong-password')),
+      contains('Incorrect email or password'),
+    );
+    expect(
+      FirebaseErrorMapper.toMessage(FirebaseAuthException(code: 'network-request-failed')),
+      contains('internet'),
+    );
+  });
+
+  testWidgets('FirebaseSetupScreen renders clear configuration instructions', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const FirebaseSetupScreen(errorMessage: 'No Firebase app configured.'),
+      ),
+    );
+    expect(find.text('Firebase Setup Required'), findsOneWidget);
+    expect(find.textContaining('google-services.json'), findsOneWidget);
   });
 }
